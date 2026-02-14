@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Firebase DEBUG</title>
+</head>
+
+<body>
+    <h1>Firebase Connection Debugger</h1>
+    <p>Status: <span id="status">Connecting...</span></p>
+    <pre id="data">Waiting for data...</pre>
+
+    <script type="module">
+        import { database } from './js/firebase-config.js';
+        import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const statusEl = document.getElementById('status');
+        const dataEl = document.getElementById('data');
+
+        try {
+            const sensorRef = ref(database, 'sensor_data');
+
+            onValue(sensorRef, (snapshot) => {
+                const val = snapshot.val();
+                statusEl.textContent = "Connected & Received Data";
+                statusEl.style.color = "green";
+                console.log("Data received:", val);
+                dataEl.textContent = JSON.stringify(val, null, 2);
+            }, (error) => {
+                statusEl.textContent = "Error: " + error.message;
+                statusEl.style.color = "red";
+                console.error(error);
+            });
+        } catch (e) {
+            statusEl.textContent = "Script Error: " + e.message;
+            statusEl.style.color = "red";
+        }
+    </script>
+</body>
+
+</html>

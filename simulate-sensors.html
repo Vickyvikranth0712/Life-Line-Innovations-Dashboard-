@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Simulator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>ESP32 Sensor Simulator</h1>
+    <p>Click the button below to start sending fake sensor data to Firebase.</p>
+    <button id="toggleBtn">Start Simulation</button>
+    <div id="status">Status: Stopped</div>
+
+    <script type="module">
+        import { database } from './js/firebase-config.js';
+        import { ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        let intervalId = null;
+        const btn = document.getElementById('toggleBtn');
+        const status = document.getElementById('status');
+
+        function startSimulation() {
+            btn.textContent = "Stop Simulation";
+            status.textContent = "Status: Sending data...";
+
+            intervalId = setInterval(() => {
+                const data = {
+                    heartRate: Math.floor(Math.random() * (100 - 60 + 1)) + 60,
+                    spo2: Math.floor(Math.random() * (100 - 95 + 1)) + 95,
+                    temperature: 38.0, // Fixed as requested
+                    motion: Math.random() > 0.5 ? "Active" : "Resting",
+                    timestamp: Date.now()
+                };
+
+                set(ref(database, 'sensor_data'), data)
+                    .then(() => console.log("Sent:", data))
+                    .catch((err) => console.error("Error:", err));
+            }, 2000); // Update every 2 seconds
+        }
+
+        function stopSimulation() {
+            clearInterval(intervalId);
+            intervalId = null;
+            btn.textContent = "Start Simulation";
+            status.textContent = "Status: Stopped";
+        }
+
+        btn.addEventListener('click', () => {
+            if (intervalId) stopSimulation();
+            else startSimulation();
+        });
+    </script>
+</body>
+
+</html>
